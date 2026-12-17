@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -36,3 +39,18 @@ jobs:
         with:
           name: Musica-apk
           path: "**/app/build/outputs/apk/release/*.apk"
+
+      - name: Prepara APK per il download
+        run: |
+          APK=$(find . -path '*/app/build/outputs/apk/release/*.apk' | head -1)
+          cp "$APK" Musica.apk
+
+      - name: Pubblica la Release con l'APK
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Musica (build ${{ github.run_number }})
+          body: "Scarica **Musica.apk** qui sotto e aprilo sul telefono per installarlo."
+          files: Musica.apk
+          make_latest: true
