@@ -613,7 +613,7 @@ private fun MiniPlayer(vm: PlayerViewModel, onExpand: () -> Unit) {
     val md = vm.metadata
     Column(Modifier.fillMaxWidth().background(Surface1).clickable(onClick = onExpand)) {
         LinearProgressIndicator(
-            progress = { if (vm.duration > 0) vm.position.toFloat() / vm.duration else 0f },
+            progress = { if (vm.duration > 0) (vm.position.toFloat() / vm.duration).coerceIn(0f, 1f) else 0f },
             modifier = Modifier.fillMaxWidth().height(2.dp),
             color = TextMain, trackColor = Surface2,
         )
@@ -637,7 +637,7 @@ private fun MiniPlayer(vm: PlayerViewModel, onExpand: () -> Unit) {
 private fun FullPlayer(vm: PlayerViewModel, onCollapse: () -> Unit) {
     val md = vm.metadata
     var dragging by remember { mutableStateOf<Float?>(null) }
-    val progress = dragging ?: if (vm.duration > 0) vm.position.toFloat() / vm.duration else 0f
+    val progress = (dragging ?: if (vm.duration > 0) vm.position.toFloat() / vm.duration else 0f).coerceIn(0f, 1f)
 
     Box(
         Modifier.fillMaxSize()

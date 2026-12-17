@@ -58,7 +58,8 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         }
 
         future.addListener({
-            controller = future.get().also {
+            // se il collegamento al servizio fallisce non deve far chiudere l'app
+            controller = runCatching { future.get() }.getOrNull()?.also {
                 it.addListener(listener)
                 sync(it)
             }
@@ -67,8 +68,8 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             while (isActive) {
                 controller?.let {
-                    position = it.currentPosition
                     duration = it.duration.coerceAtLeast(0)
+                    position = it.currentPosition.coerceAtLeast(0)
                 }
                 delay(500)
             }
@@ -104,6 +105,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         val c = controller ?: return
         if (list.isEmpty()) return
         c.shuffleModeEnabled = shuffled
+        if (shuffled) c.repeatMode = Player.REPEAT_MODE_ALL // casuale infinito
         val start = if (shuffled) list.indices.random() else index.coerceIn(0, list.lastIndex)
         c.setMediaItems(list.map { it.toMediaItem() }, start, 0L)
         c.prepare()
@@ -171,6 +173,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         val c = controller ?: return
         if (songs.isEmpty()) return
         c.shuffleModeEnabled = true
+        c.repeatMode = Player.REPEAT_MODE_ALL // casuale infinito: non si ferma mai
         c.setMediaItems(songs.map { it.toMediaItem() }, songs.indices.random(), 0L)
         c.prepare()
         c.play()
@@ -185,7 +188,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun next() { controller?.seekToNext() }
+    fun next() { controller?.seekToNextMediaItem() }
     fun previous() { controller?.seekToPrevious() }
     fun seekTo(ms: Long) { controller?.seekTo(ms) }
     fun stop() {
@@ -195,6 +198,9 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     fun toggleShuffle() {
         val c = controller ?: return
         c.shuffleModeEnabled = !c.shuffleModeEnabled
+        if (c.shuffleModeEnabled && c.repeatMode == Player.REPEAT_MODE_OFF) {
+            c.repeatMode = Player.REPEAT_MODE_ALL
+        }
     }
     fun cycleRepeat() {
         val c = controller ?: return
