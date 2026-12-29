@@ -23,4 +23,7 @@ Lettore musicale personale per Android, stile YT Music: grafica nera e minimale,
 2. Collega il telefono con il debug USB attivo e premi ▶ Run.
 
 ## Se in standby la musica si ferma
+Al primo avvio l'app chiede di poter funzionare **senza restrizioni sulla batteria**: rispondi Consenti.
+Se l'app si chiude da sola, alla riapertura mostra il motivo dell'errore con il tasto **Copia**.
+
 Alcuni produttori (Xiaomi, Samsung, Huawei, Oppo…) chiudono le app in background in modo aggressivo. In quel caso vai in **Impostazioni → App → Musica → Batteria** e scegli **Senza restrizioni**.
